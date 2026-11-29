@@ -91,6 +91,13 @@ bind 127.0.0.1 dan WAJIB token Bearer.
   pensiun `gpt-4o` (14 Jan 2027).
 - Tes: 15 tes (registry, config, error adapter, cap konteks, guard server).
 
+> Catatan: file CI (`.github/workflows/ci.yml`) belum ada di repo ini — token
+> yang dipakai untuk push tidak punya scope `workflow`, dan GitHub menolak
+> push file workflow tanpa scope itu. Tambahkan lewat web GitHub (Add file →
+> `.github/workflows/ci.yml`) dengan isi standar: `actions/checkout@v4`,
+> `setup-python@v5` (3.12), `pip install -e ".[dev]"`, `pytest -q`.
+> Atau push dengan PAT yang punya scope `workflow`.
+
 ## Lisensi
 
 MIT
