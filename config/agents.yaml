@@ -1,0 +1,74 @@
+# Daftar agen. Ubah base_url / model sesuai dokumentasi resmi tiap layanan.
+# CATATAN PLANNER: tidak ada endpoint API Muse yang bisa dipanggil dari sini
+# (Muse tidak menyediakan endpoint OpenAI-compatible). Planner default adalah
+# model nyata (deepseek: murah + kuat untuk perencanaan). Cara pakai yang benar:
+# Anya (asisten Muse) yang jadi perencana/penyintesis, hub ini dipakai sebagai
+# alat fan-out ke AI lain lewat `muse-hub ask` / `muse-hub run`.
+planner: deepseek      # agen yang merencanakan & menyintesis hasil
+default_agent: chatgpt # dipakai jika perencanaan gagal
+
+settings:
+  max_context_chars: 8000   # batas konteks antar-stage di orchestrator
+
+agents:
+  - name: gemini_flow
+    type: gemini_flow
+    enabled: true
+    description: Alur multi-agen Gemini (riset panjang, swarm, workflow)
+    capabilities: [workflow, research, long-context]
+    mode: http                      # http | command
+    base_url_env: GEMINI_FLOW_URL
+    run_path: /run
+    # mode command, contoh:
+    # command: ["npx", "gemini-flow", "run", "{prompt}"]
+
+  - name: gemini
+    type: gemini
+    enabled: true
+    description: Gemini langsung via Google API (multimodal, konteks panjang)
+    capabilities: [multimodal, long-context]
+    api_key_env: GEMINI_API_KEY
+    # gemini-2.0-flash DIMATIKAN Google 1 Jun 2026 (404); pengganti: gemini-3.6-flash.
+    # Bila 3.6 tidak ada di akunmu, cek daftar model aktif via ListModels.
+    model: gemini-3.6-flash
+
+  - name: chatgpt
+    type: openai_compat
+    enabled: true
+    description: ChatGPT untuk penulisan, penalaran umum, kode
+    capabilities: [writing, general, code]
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    # gpt-4o masih jalan di API, TAPI dimatikan OpenAI 14 Jan 2027;
+    # pengganti resmi: gpt-6-luna. Ganti model ini sebelum tanggal itu.
+    model: gpt-4o
+
+  - name: deepseek
+    type: openai_compat
+    enabled: true
+    description: DeepSeek untuk kode, matematika, penalaran
+    capabilities: [code, math, reasoning]
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    # deepseek-chat DIPENSIUNKAN DeepSeek 24 Jul 2026 (request error);
+    # pengganti: deepseek-v4-flash. Catatan: V4 default thinking mode ON,
+    # jadi respons bisa lebih lambat/mahal dari deepseek-chat dulu.
+    model: deepseek-v4-flash
+
+  - name: dola
+    type: openai_compat
+    enabled: false   # aktifkan setelah base_url & model diverifikasi
+    description: Dola (ByteDance/Volcengine Ark)
+    capabilities: [general, multilingual]
+    base_url: https://ark.ap-southeast.bytepluses.com/api/v3
+    api_key_env: DOLA_API_KEY
+    model: GANTI_DENGAN_ENDPOINT_ID
+
+  - name: manus
+    type: manus
+    enabled: false   # aktifkan setelah endpoint Manus diverifikasi
+    description: Manus untuk tugas agentik otonom (browsing, eksekusi multi-langkah)
+    capabilities: [agentic, browsing, automation]
+    base_url: https://api.manus.ai
+    api_key_env: MANUS_API_KEY
+    poll_deadline_s: 600   # batas total polling tugas Manus (detik)
